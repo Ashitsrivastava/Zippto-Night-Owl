@@ -1,0 +1,385 @@
+
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+# ---------------- CONFIG ----------------
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DB_PATH = BASE_DIR / "data" / "zippto.db"
+
+st.set_page_config(
+    page_title="Zippto Night Owl | Analytics",
+    page_icon="🌙",
+    layout="wide"
+)
+
+# ---------------- STYLE ----------------
+
+st.markdown("""
+<style>
+    .main {
+        background-color: #0e1117;
+    }
+    div[data-testid="stMetric"] {
+        background: #191f2b;
+        border: 1px solid #30394b;
+        padding: 16px;
+        border-radius: 12px;
+    }
+    h1, h2, h3 {
+        color: #f2f5fa;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+
+# ---------------- DATABASE ----------------
+
+@st.cache_data
+def load_data():
+    if not DB_PATH.exists():
+        raise FileNotFoundError(f"Database not found: {DB_PATH}")
+
+    with sqlite3.connect(DB_PATH) as conn:
+        orders = pd.read_sql_query("SELECT * FROM orders", conn)
+        assignment = pd.read_sql_query(
+            "SELECT * FROM experiment_assignment", conn
+        )
+
+    orders["order_date_ist"] = pd.to_datetime(
+        orders["order_date_ist"]
+    )
+
+    return orders, assignment
+
+
+try:
+    orders, assignment = load_data()
+except Exception as e:
+    st.error(f"Unable to load data: {e}")
+    st.stop()
+
+
+# ---------------- SIDEBAR ----------------
+
+st.sidebar.title("🌙 Zippto Analytics")
+st.sidebar.caption("Night Owl Business Intelligence")
+
+cities = ["All Cities"] + sorted(orders["city"].dropna().unique().tolist())
+
+selected_city = st.sidebar.selectbox(
+    "Select City",
+    cities
+)
+
+period = st.sidebar.selectbox(
+    "Select Period",
+    ["All", "Day", "Night"]
+)
+
+filtered = orders.copy()
+
+if selected_city != "All Cities":
+    filtered = filtered[filtered["city"] == selected_city]
+
+if period == "Night":
+    filtered = filtered[filtered["order_hour_ist"].between(0, 3)]
+elif period == "Day":
+    filtered = filtered[~filtered["order_hour_ist"].between(0, 3)]
+
+
+# ---------------- HEADER ----------------
+
+st.title("🌙 Zippto Night Owl")
+st.markdown(
+    "### Quick Commerce | Business Performance Dashboard"
+)
+
+st.caption(
+    "Analysis period: August – November 2026 | Timezone: IST"
+)
+
+st.divider()
+
+
+# ---------------- KPI METRICS ----------------
+
+total_orders = len(filtered)
+
+delivered = filtered[
+    filtered["status"] == "DELIVERED"
+]
+
+refunded = filtered[
+    filtered["status"] == "REFUNDED"
+]
+
+cancelled = filtered[
+    filtered["status"] == "CANCELLED"
+]
+
+delivery_rate = (
+    len(delivered) / total_orders * 100
+    if total_orders else 0
+)
+
+avg_order_value = (
+    delivered["gmv"].mean()
+    if len(delivered) else 0
+)
+
+total_gmv = delivered["gmv"].sum()
+
+c1, c2, c3, c4, c5 = st.columns(5)
+
+c1.metric("Total Orders", f"{total_orders:,}")
+c2.metric("Delivered", f"{len(delivered):,}")
+c3.metric("Delivery Rate", f"{delivery_rate:.2f}%")
+c4.metric("Average Order Value", f"₹{avg_order_value:,.2f}")
+c5.metric("Delivered GMV", f"₹{total_gmv/10000000:.2f} Cr")
+
+st.divider()
+
+
+# ---------------- CITY PERFORMANCE ----------------
+
+st.subheader("📍 City Performance")
+
+city_data = (
+    filtered.groupby("city")
+    .agg(
+        total_orders=("order_id", "count"),
+        delivered_orders=(
+            "status",
+            lambda x: (x == "DELIVERED").sum()
+        ),
+        delivered_gmv=(
+            "gmv",
+            lambda x: x[filtered.loc[x.index, "status"] == "DELIVERED"].sum()
+        )
+    )
+    .reset_index()
+)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    fig_city = px.bar(
+        city_data,
+        x="city",
+        y="total_orders",
+        color="city",
+        title="Orders by City",
+        template="plotly_dark"
+    )
+    st.plotly_chart(fig_city, use_container_width=True)
+
+with col2:
+    fig_gmv = px.bar(
+        city_data,
+        x="city",
+        y="delivered_gmv",
+        color="city",
+        title="Delivered GMV by City",
+        template="plotly_dark"
+    )
+    st.plotly_chart(fig_gmv, use_container_width=True)
+
+st.dataframe(city_data, use_container_width=True)
+
+
+# ---------------- HOURLY TRENDS ----------------
+
+st.divider()
+st.subheader("⏰ Hourly Order Trends")
+
+hourly = (
+    filtered.groupby("order_hour_ist")
+    .size()
+    .reset_index(name="orders")
+    .sort_values("order_hour_ist")
+)
+
+fig_hour = px.line(
+    hourly,
+    x="order_hour_ist",
+    y="orders",
+    markers=True,
+    title="Orders by Hour (IST)",
+    template="plotly_dark"
+)
+
+fig_hour.update_xaxes(dtick=1)
+st.plotly_chart(fig_hour, use_container_width=True)
+
+
+# ---------------- ORDER STATUS ----------------
+
+st.subheader("📦 Order Status Distribution")
+
+status_data = (
+    filtered["status"]
+    .value_counts()
+    .reset_index()
+)
+
+status_data.columns = ["status", "orders"]
+
+fig_status = px.pie(
+    status_data,
+    names="status",
+    values="orders",
+    hole=0.5,
+    template="plotly_dark"
+)
+
+st.plotly_chart(fig_status, use_container_width=True)
+
+
+# ---------------- NIGHT VS DAY ----------------
+
+st.divider()
+st.subheader("🌙 Night vs Day Performance")
+
+comparison = filtered.copy()
+
+comparison["period"] = comparison[
+    "order_hour_ist"
+].apply(
+    lambda h: "Night" if 0 <= h <= 3 else "Day"
+)
+
+comparison = comparison[
+    comparison["status"] == "DELIVERED"
+]
+
+period_data = (
+    comparison.groupby("period")
+    .agg(
+        delivered_orders=("order_id", "count"),
+        avg_gmv=("gmv", "mean"),
+        avg_delivery_time=("delivered_minutes", "mean"),
+        on_time_orders=(
+            "delivered_minutes",
+            lambda x: (
+                x <= comparison.loc[x.index, "promised_minutes"]
+            ).sum()
+        )
+    )
+    .reset_index()
+)
+
+period_data["on_time_pct"] = (
+    period_data["on_time_orders"]
+    / period_data["delivered_orders"] * 100
+)
+
+st.dataframe(
+    period_data.round(2),
+    use_container_width=True
+)
+
+fig_period = px.bar(
+    period_data,
+    x="period",
+    y="avg_gmv",
+    color="period",
+    title="Average Order Value: Night vs Day",
+    template="plotly_dark"
+)
+
+st.plotly_chart(fig_period, use_container_width=True)
+
+
+# ---------------- A/B TEST ----------------
+
+st.divider()
+st.subheader("🧪 Free Delivery Experiment")
+
+experiment = filtered.copy()
+
+experiment = experiment[
+    (experiment["status"] == "DELIVERED")
+    & (experiment["order_hour_ist"].between(0, 3))
+]
+
+experiment["created_at_utc"] = pd.to_datetime(
+    experiment["created_at_utc"], utc=True
+)
+
+assignment["assigned_at"] = pd.to_datetime(
+    assignment["assigned_at"], utc=True
+)
+
+experiment = experiment.merge(
+    assignment[["customer_id", "experiment_group", "assigned_at"]],
+    on="customer_id",
+    how="inner"
+)
+
+experiment = experiment[
+    experiment["created_at_utc"] >= experiment["assigned_at"]
+]
+
+night_counts = (
+    experiment.groupby(["customer_id", "experiment_group"])
+    .size()
+    .reset_index(name="night_orders")
+)
+
+users = assignment[["customer_id", "experiment_group"]].copy()
+
+users = users.merge(
+    night_counts,
+    on=["customer_id", "experiment_group"],
+    how="left"
+)
+
+users["night_orders"] = users["night_orders"].fillna(0)
+
+ab_summary = (
+    users.groupby("experiment_group")
+    .agg(
+        assigned_users=("customer_id", "count"),
+        total_night_orders=("night_orders", "sum"),
+        avg_night_orders=("night_orders", "mean")
+    )
+    .reset_index()
+)
+
+st.dataframe(ab_summary.round(4), use_container_width=True)
+
+control = ab_summary.loc[
+    ab_summary["experiment_group"] == "control",
+    "avg_night_orders"
+]
+
+treatment = ab_summary.loc[
+    ab_summary["experiment_group"] == "free_delivery",
+    "avg_night_orders"
+]
+
+if not control.empty and not treatment.empty and control.iloc[0] != 0:
+    lift = (
+        treatment.iloc[0] - control.iloc[0]
+    ) / control.iloc[0] * 100
+
+    st.metric(
+        "Night Order Lift",
+        f"{lift:.2f}%",
+        help="Free delivery vs control, per assigned user"
+    )
+
+
+# ---------------- FOOTER ----------------
+
+st.divider()
+
+st.caption(
+    "Zippto Night Owl | Data Analytics Portfolio Project | "
+    "Built with Python, SQLite, Pandas, Streamlit and Plotly"
+)
