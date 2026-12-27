@@ -8,7 +8,6 @@ import streamlit as st
 from scipy import stats
 import numpy as np
 
-
 # ---------------- PAGE CONFIG ----------------
 
 st.set_page_config(
@@ -16,6 +15,184 @@ st.set_page_config(
     page_icon="🌙",
     layout="wide"
 )
+
+
+# ---------------- CUSTOM PREMIUM THEME ----------------
+
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+/* PREMIUM SIDEBAR */
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #080f20, #111b35) !important;
+    border-right: 1px solid #293b64;
+}
+
+[data-testid="stSidebar"] h2 {
+    color: #c4b5fd !important;
+    font-size: 1.35rem !important;
+    font-weight: 800 !important;
+}
+
+[data-testid="stSidebar"] label {
+    color: #dbeafe !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background-color: #172746 !important;
+    border: 1px solid #354b75 !important;
+    border-radius: 9px !important;
+}
+
+[data-testid="stSidebar"] [data-baseweb="select"] span {
+    color: #f1f5f9 !important;
+}
+
+[data-testid="stSidebar"] [data-baseweb="select"]:hover > div {
+    border-color: #8b5cf6 !important;
+}
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Inter', sans-serif;
+    }
+
+    .stApp {
+        background: linear-gradient(135deg, #0b1020 0%, #111827 55%, #101426 100%);
+        color: #f8fafc;
+    }
+
+    [data-testid="stSidebar"] {
+        background: #111827;
+        border-right: 1px solid #293449;
+    }
+
+    [data-testid="stSidebar"] h2 {
+        color: #a78bfa;
+        font-weight: 700;
+    }
+
+    h1 {
+        color: #f8fafc !important;
+        font-weight: 800 !important;
+        letter-spacing: -1.5px;
+    }
+
+    h2, h3 {
+        color: #e2e8f0 !important;
+        font-weight: 700 !important;
+    }
+
+    [data-testid="stMetricValue"] {
+    color: #67e8f9 !important;
+    font-weight: 800 !important;
+    font-size: 1.15rem !important;
+    white-space: nowrap !important;
+}
+
+[data-testid="stMetric"] {
+    min-width: 0;
+    padding: 16px 12px !important;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #111f3a, #172746);
+    border: 1px solid #293f68;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+
+[data-testid="stMetricLabel"] {
+    font-size: 0.85rem !important;
+    color: #a5b4cc !important;
+}
+
+    div[data-testid="stSelectbox"] > label {
+        color: #cbd5e1;
+        font-weight: 600;
+    }
+
+    .stButton > button, .stDownloadButton > button {
+        background: linear-gradient(90deg, #7c3aed, #0891b2);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 9px 18px;
+    }
+
+    .stButton > button:hover, .stDownloadButton > button:hover {
+        border: 1px solid #67e8f9;
+        color: white;
+    }
+
+    [data-testid="stDataFrame"] {
+        border: 1px solid #334155;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    hr {
+        border-color: #334155;
+    }
+
+    [data-testid="stAlert"] {
+        border-radius: 12px;
+    }
+
+    #MainMenu, footer {
+        visibility: hidden;
+    }
+
+    .hero {
+        background: linear-gradient(120deg, #1e1b4b, #172554 55%, #164e63);
+        border: 1px solid #334b75;
+        border-radius: 22px;
+        padding: 35px 38px;
+        margin: 10px 0 30px 0;
+        box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+    }
+
+    .hero-tag {
+        color: #67e8f9;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .hero h1 {
+        font-size: 38px !important;
+        margin: 12px 0 8px 0;
+    }
+
+    .hero p {
+        color: #cbd5e1;
+        font-size: 16px;
+        margin-bottom: 0;
+    }
+
+    .section-label {
+        color: #a78bfa;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+</style>
+""", unsafe_allow_html=True)
+# Premium dark chart theme
+px.defaults.template = "plotly_dark"
+px.defaults.color_discrete_sequence = [
+    "#8B5CF6",
+    "#06B6D4",
+    "#22C55E",
+    "#F59E0B",
+    "#F43F5E"
+]
+
+px.defaults.width = None
+
 
 DB_PATH = Path(__file__).resolve().parent / "public_data.db"
 
@@ -52,15 +229,17 @@ except Exception as e:
 
 # ---------------- HEADER ----------------
 
-st.title("🌙 Zippto Night Owl")
-st.subheader("Night vs Day Business Performance Analytics")
-
-st.markdown(
-    "An analytics project exploring delivery performance, "
-    "customer behaviour, A/B testing and night-time profitability."
-)
-
-st.divider()
+st.markdown("""
+<div class="hero">
+    <div class="hero-tag">Business Intelligence • Analytics Portfolio</div>
+    <h1>🌙 Zippto Night Owl</h1>
+    <p>
+        Night vs Day Business Performance Analytics<br>
+        Explore delivery performance, customer behaviour,
+        A/B testing and night-time profitability.
+    </p>
+</div>
+""", unsafe_allow_html=True)
 
 
 # ---------------- FILTERS ----------------
@@ -151,15 +330,13 @@ avg_order_value = (
     if delivered else 0
 )
 
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3, c4, c5 = st.columns(5)
 
 c1.metric("Total Orders", f"{total_orders:,}")
 c2.metric("Delivered Orders", f"{delivered:,}")
 c3.metric("Delivery Rate", f"{delivery_rate:.2f}%")
 c4.metric("Delivered AOV", f"₹{avg_order_value:,.2f}")
-
-st.metric("Delivered GMV", f"₹{delivered_gmv:,.0f}")
-
+c5.metric("Delivered GMV", f"₹{delivered_gmv:,.0f}")
 st.divider()
 
 
@@ -262,7 +439,7 @@ st.divider()
 
 # ---------------- HOURLY TRENDS ----------------
 
-st.header("3. Hourly Order Trends")
+st.header("4. Hourly Order Trends")
 
 hourly = (
     filtered.groupby("order_hour_ist", as_index=False)
@@ -290,7 +467,7 @@ st.plotly_chart(fig, use_container_width=True)
 
 # ---------------- DELIVERY PERFORMANCE ----------------
 
-st.header("4. Delivery Performance")
+st.header("5. Delivery Performance")
 
 delivery_data = filtered[
     filtered["status"] == "DELIVERED"
@@ -354,7 +531,7 @@ st.plotly_chart(fig, use_container_width=True)
 
 # ---------------- ORDER STATUS ----------------
 
-st.header("5. Order Status Distribution")
+st.header("6. Order Status Distribution")
 
 status_data = (
     filtered.groupby("status", as_index=False)
@@ -376,7 +553,7 @@ st.divider()
 
 # ---------------- NIGHT VS DAY ----------------
 
-st.header("6. Night vs Day Comparison")
+st.header("7. Night vs Day Comparison")
 
 comparison = orders.copy()
 
@@ -427,8 +604,10 @@ fig = px.bar(
 st.plotly_chart(fig, use_container_width=True)
 
 st.caption(
-    "Comparison uses the full selected-city data and is independent "
-    "of the Day/Night period filter."
+    st.caption(
+    "Comparison uses the full selected-city data and respects only "
+    "the City filter. Other dashboard filters are not applied."
+)
 )
 
 st.divider()
@@ -436,7 +615,7 @@ st.divider()
 
 # ---------------- A/B EXPERIMENT ----------------
 
-st.header("7. Night Free Delivery A/B Experiment")
+st.header("9. Night vs Day Profitability")
 
 st.write(
     "Measures delivered Night orders per assigned customer. "
@@ -569,12 +748,8 @@ st.header("8. Night vs Day Profitability")
 profitability = pd.DataFrame({
     "Period": ["Day", "Night"],
     "Delivered Orders": [144383, 29343],
-    "Net Revenue (₹)": [20067264.76, 3336581.57],
-    "Rider Cost (₹)": [5026270, 1701894],
-    "Packaging Cost (₹)": [1010681, 205401],
-    "Store Cost (₹)": [0, 2097600],
-    "Total Contribution (₹)": [14030313.76, -668313.43],
-    "Contribution per Order (₹)": [97.17, -22.78]
+    "Total Contribution (₹)": [13699481.55, -751693.05],
+    "Contribution per Order (₹)": [94.88, -25.62]
 })
 
 st.dataframe(
