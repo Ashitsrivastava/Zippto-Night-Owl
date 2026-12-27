@@ -1,274 +1,121 @@
-\# Zippto Night Owl – Quick Commerce Business Analytics
+# Zippto Night Owl — Quick Commerce Business Analytics
 
+## Project Overview
 
+Zippto Night Owl is an end-to-end data analytics case study investigating whether late-night grocery delivery (12 AM–4 AM IST) is financially sustainable.
 
-\## Project Overview
+The project analyzes approximately 340K raw order records to evaluate data quality, customer behaviour, delivery performance, unit economics, and a randomized free-delivery experiment.
 
+## Live Dashboard
 
+**Streamlit Dashboard:** https://zippto-night-owl-6ujkt8vjcfyxhozvwpslzo.streamlit.app/
 
-Zippto Night Owl is an end-to-end Data Analytics case study focused on understanding the business performance, operational efficiency, customer behaviour, and profitability of a quick-commerce platform.
+**GitHub Repository:** https://github.com/Ashitsrivastava/Zippto-Night-Owl
 
+## Business Questions
 
+- How many delivered orders remain after data cleaning?
+- Which cities generate the highest net GMV?
+- What proportion of orders occur during Night hours?
+- How do Day and Night AOV and delivery performance compare?
+- Are Night operations contribution-positive?
+- Which cities have the weakest Night profitability?
+- How frequently do Night customers repeat?
+- How does the free-delivery experiment affect order frequency and contribution?
 
-The project analyzes order-level data to identify business opportunities, evaluate late-night operations, measure delivery performance, and assess the impact of a free-delivery experiment.
+## Tech Stack
 
+- Python, Pandas, NumPy, SciPy
+- SQL and SQLite
+- Streamlit
+- Plotly
+- Git and GitHub
 
+## Key Data Quality Findings
 
-\## Business Objectives
+- Raw order records: 340,249
+- Duplicate order rows removed: 3,702
+- QA/test orders excluded: 900 unique orders
+- UTC-stamped raw rows identified: 102,224
+- City names standardized across four cities
+- Refund rows matched to their original delivered orders
+- Business analysis uses normalized IST timestamps
 
+## Key Business Results
 
+| Metric | Result |
+|---|---:|
+| Delivered orders | 316,981 |
+| Night order share since launch | 16.89% |
+| Day AOV | ₹575.30 |
+| Night AOV | ₹475.08 |
+| Day contribution/order | +₹97.17 |
+| Night contribution/order | -₹22.78 |
+| Night repeat customer rate | 85.72% |
+| Day refund rate | 1.81% |
+| Night refund rate | 2.72% |
 
-\- Analyze overall order and revenue performance.
+## Night Profitability
 
-\- Identify high-performing cities and peak ordering hours.
+Night operations generated a total contribution loss of ₹6,68,313.43 after accounting for ₹20,97,600 in Night store costs.
 
-\- Evaluate delivery performance and on-time delivery rates.
+| City | Night Contribution / Order |
+|---|---:|
+| Bengaluru | -₹2.68 |
+| Mumbai | -₹10.43 |
+| Gurugram | -₹52.41 |
+| Hyderabad | -₹53.96 |
 
-\- Compare Day vs Night business performance.
+## A/B Experiment
 
-\- Measure Night Owl store profitability.
+The experiment compared free delivery against the control group using customer-level assignment.
 
-\- Evaluate the impact of a free-delivery A/B experiment.
-
-\- Build an interactive business intelligence dashboard.
-
-
-
-\## Tech Stack
-
-
-
-\- Python
-
-\- Pandas and NumPy
-
-\- SQL
-
-\- SQLite
-
-\- Streamlit
-
-\- Plotly
-
-\- VS Code
-
-
-
-\## Project Structure
-
-
-
-```text
-
-Zippto-Night-Owl/
-
-│
-
-├── dashboard/
-
-│   └── app.py
-
-│
-
-├── data/
-
-│   ├── raw/
-
-│   ├── processed/
-
-│   └── zippto.db
-
-│
-
-├── notebooks/
-
-├── outputs/
-
-├── reports/
-
-├── sql/
-
-│
-
-├── ab\_test\_analysis.py
-
-├── eda\_analysis.py
-
-├── load\_database.py
-
-├── night\_contribution\_analysis.py
-
-├── prepare\_analysis\_data.py
-
-├── README.md
-
-└── .gitignore
-
-```
-
-
-
-\## Data Cleaning \& Preparation
-
-
-
-\- Audited duplicate order IDs.
-
-\- Removed duplicate records after validating business fields.
-
-\- Standardized inconsistent city names.
-
-\- Normalized timestamps using source-specific timezone assumptions.
-
-\- Excluded 900 QA/test orders from business analysis.
-
-\- Validated customer, store, rider, and experiment relationships.
-
-\- Prepared analysis-ready datasets.
-
-
-
-\## Key Business Findings
-
-
-
-\### 1. Order Performance
-
-
-
-\- Total analyzed orders: 335,647
-
-\- Delivered orders: 316,981
-
-\- Delivery success rate: 94.44%
-
-
-
-\### 2. Delivery Performance
-
-
-
-\- Average delivery time: 9.44 minutes
-
-\- Overall on-time delivery rate: 67.82%
-
-\- Late deliveries: 32.18%
-
-
-
-\### 3. Night vs Day Profitability
-
-
-
-Night operations are defined as 12 AM–4 AM IST.
-
-
-
-| Metric | Day | Night |
-
+| Metric | Control | Free Delivery |
 |---|---:|---:|
+| Assigned customers | 20,902 | 21,098 |
+| Night orders/user | 0.6375 | 0.7317 |
+| Night contribution/user | -₹7.87 | -₹27.15 |
 
-| Delivered Orders | 144,383 | 29,343 |
+- Night order frequency lift: +14.79%.
+- Order-frequency difference was statistically significant (p less than 0.001).
+- Estimated Night contribution per assigned user was ₹19.28 lower in the free-delivery group.
 
-| Contribution | ₹14,030,313.76 | -₹668,313.43 |
+**Conclusion:** More orders do not automatically mean more profit. Universal free delivery should not be rolled out without improving Night unit economics.
 
-| Contribution / Order | ₹97.17 | -₹22.78 |
+## Project Deliverables
 
+- `reports/Zippto_Night_Owl_Final_Report.md` — Complete analysis and findings.
+- `reports/Zippto_CFO_Decision_Memo.md` — Executive decision memo.
+- `sql/05_final_submission_answers.sql` — SQL answers to the 12 business questions.
+- `dashboard/app_public.py` — Public dashboard application.
+- `dashboard/public_data.db` — Dashboard-safe database.
 
+## Run Dashboard Locally
 
-Night operations show negative contribution after allocating fixed Night Owl store costs.
-
-
-
-\### 4. A/B Testing
-
-
-
-The free-delivery experiment was evaluated using assigned customers, including customers with zero Night orders.
-
-
-
-\- Control customers: 20,902
-
-\- Free-delivery customers: 21,098
-
-\- Control Night orders per assigned user: 0.6375
-
-\- Free-delivery Night orders per assigned user: 0.7317
-
-\- Observed lift: +14.79%
-
-
-
-The result indicates higher Night order frequency in the free-delivery group. However, increased order frequency alone does not establish improved profitability.
-
-
-
-\## Interactive Dashboard
-
-
-
-The project includes a Streamlit dashboard for exploring:
-
-
-
-\- Business KPIs
-
-\- City performance
-
-\- Hourly order trends
-
-\- Order status distribution
-
-\- Night vs Day comparisons
-
-\- A/B experiment results
-
-
-
-\### Run Locally
-
-
+Install dependencies:
 
 ```bash
-
-pip install -r requirements.txt
-
-streamlit run dashboard/app.py
-
+pip install streamlit pandas plotly
 ```
 
+Run:
 
+```bash
+streamlit run dashboard/app_public.py
+```
 
-\## Business Recommendation
+## Limitations
 
+- Night store costs depend on the fixed-cost allocation assumptions used in the analysis.
+- Experiment contribution estimates use proportional allocation of Night store costs.
+- Weekly novelty decay has not yet been quantified.
+- The original raw datasets and full local database are not included in the public repository.
 
+## Business Recommendation
 
-Night operations should not be expanded indiscriminately based only on order growth.
+Avoid universal free-delivery expansion. Prioritize Night operational efficiency, improve basket economics, investigate weaker-performing cities, and evaluate contribution per assigned customer before scaling.
 
+---
 
-
-Management should investigate city-level Night profitability, optimize fixed store costs, and evaluate the incremental economics of free delivery before considering wider rollout.
-
-
-
-\## Project Status
-
-
-
-Data cleaning, exploratory analysis, SQL analysis, A/B testing, database creation, and initial Streamlit dashboard implementation completed.
-
-
-
-Further validation, documentation, and deployment are planned.
-
-
-
-\---
-
-
-
-\*\*Author:\*\* Ashit Srivastava  
-
-\*\*Project:\*\* Zippto Night Owl – Data Analytics Case Study
-
+**Author:** Ashit Srivastava  
+**Project:** Zippto Night Owl — Data Analytics Case Study
