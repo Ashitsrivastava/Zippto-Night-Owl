@@ -49,8 +49,8 @@ The project analyzes approximately 340K raw order records to evaluate data quali
 | Night order share since launch | 16.89% |
 | Day AOV | ₹575.30 |
 | Night AOV | ₹475.08 |
-| Day contribution/order | +₹97.17 |
-| Night contribution/order | -₹22.78 |
+| Day contribution/order | +₹94.88 |
+| Night contribution/order | -₹25.62 |
 | Night repeat customer rate | 85.72% |
 | Day refund rate | 1.81% |
 | Night refund rate | 2.72% |
@@ -61,10 +61,10 @@ Night operations generated a total contribution loss of ₹6,68,313.43 after acc
 
 | City | Night Contribution / Order |
 |---|---:|
-| Bengaluru | -₹2.68 |
-| Mumbai | -₹10.43 |
-| Gurugram | -₹52.41 |
-| Hyderabad | -₹53.96 |
+| Bengaluru | -₹5.61 |
+| Mumbai | -₹13.36 |
+| Gurugram | -₹55.24 |
+| Hyderabad | -₹56.49 |
 
 ## A/B Experiment
 
@@ -108,7 +108,7 @@ streamlit run dashboard/app_public.py
 
 - Night store costs depend on the fixed-cost allocation assumptions used in the analysis.
 - Experiment contribution estimates use proportional allocation of Night store costs.
-- Weekly novelty decay has not yet been quantified.
+- Weekly treatment-effect analysis shows that Night-order frequency lift declined from +40.08% in Week 1 to -0.03% in Week 8. This suggests a weakening effect but does not prove novelty was the cause.
 - The original raw datasets and full local database are not included in the public repository.
 
 ## Business Recommendation
