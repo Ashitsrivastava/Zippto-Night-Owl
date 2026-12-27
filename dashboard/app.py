@@ -217,6 +217,78 @@ fig_hour.update_xaxes(dtick=1)
 st.plotly_chart(fig_hour, use_container_width=True)
 
 
+# ---------------- DELIVERY PERFORMANCE ----------------
+
+st.divider()
+st.subheader("🚚 Delivery Performance Analysis")
+
+delivery_data = delivered.dropna(
+    subset=["delivered_minutes", "promised_minutes"]
+).copy()
+
+delivery_data["delay_minutes"] = (
+    delivery_data["delivered_minutes"]
+    - delivery_data["promised_minutes"]
+).clip(lower=0)
+
+delivery_data["delivery_status"] = delivery_data[
+    "delay_minutes"
+].apply(
+    lambda x: "On Time" if x == 0 else "Late"
+)
+
+on_time = (
+    delivery_data["delivery_status"] == "On Time"
+).sum()
+
+late = (
+    delivery_data["delivery_status"] == "Late"
+).sum()
+
+valid_orders = len(delivery_data)
+
+on_time_pct = (
+    on_time / valid_orders * 100
+    if valid_orders else 0
+)
+
+avg_delivery = (
+    delivery_data["delivered_minutes"].mean()
+    if valid_orders else 0
+)
+
+avg_delay = (
+    delivery_data.loc[
+        delivery_data["delay_minutes"] > 0,
+        "delay_minutes"
+    ].mean()
+)
+
+avg_delay = 0 if pd.isna(avg_delay) else avg_delay
+
+d1, d2, d3, d4 = st.columns(4)
+
+d1.metric("On-Time Delivery", f"{on_time_pct:.2f}%")
+d2.metric("Late Deliveries", f"{late:,}")
+d3.metric("Avg Delivery Time", f"{avg_delivery:.2f} min")
+d4.metric("Avg Delay (Late Orders)", f"{avg_delay:.2f} min")
+
+delivery_chart = pd.DataFrame({
+    "Delivery Status": ["On Time", "Late"],
+    "Orders": [on_time, late]
+})
+
+fig_delivery = px.pie(
+    delivery_chart,
+    names="Delivery Status",
+    values="Orders",
+    hole=0.5,
+    title="On-Time vs Late Deliveries",
+    template="plotly_dark"
+)
+
+st.plotly_chart(fig_delivery, width="stretch")
+
 # ---------------- ORDER STATUS ----------------
 
 st.subheader("📦 Order Status Distribution")
@@ -245,7 +317,12 @@ st.plotly_chart(fig_status, use_container_width=True)
 st.divider()
 st.subheader("🌙 Night vs Day Performance")
 
-comparison = filtered.copy()
+comparison = orders.copy()
+
+if selected_city != "All Cities":
+    comparison = comparison[
+        comparison["city"] == selected_city
+    ]
 
 comparison["period"] = comparison[
     "order_hour_ist"
@@ -298,9 +375,13 @@ st.plotly_chart(fig_period, use_container_width=True)
 # ---------------- A/B TEST ----------------
 
 st.divider()
-st.subheader("🧪 Free Delivery Experiment")
+# ---------------- A/B TEST ----------------
 
-experiment = filtered.copy()
+st.divider()
+st.subheader("🧪 Free Delivery Experiment")
+st.caption("Overall experiment results — independent of dashboard filters.")
+
+experiment = orders.copy()
 
 experiment = experiment[
     (experiment["status"] == "DELIVERED")
@@ -353,6 +434,23 @@ ab_summary = (
 
 st.dataframe(ab_summary.round(4), use_container_width=True)
 
+fig_ab = px.bar(
+    ab_summary,
+    x="experiment_group",
+    y="avg_night_orders",
+    color="experiment_group",
+    text_auto=".4f",
+    title="Average Night Orders per Assigned User",
+    template="plotly_dark",
+    labels={
+        "experiment_group": "Experiment Group",
+        "avg_night_orders": "Night Orders per User"
+    }
+)
+
+st.plotly_chart(fig_ab, width="stretch")
+
+
 control = ab_summary.loc[
     ab_summary["experiment_group"] == "control",
     "avg_night_orders"
@@ -375,9 +473,57 @@ if not control.empty and not treatment.empty and control.iloc[0] != 0:
     )
 
 
-# ---------------- FOOTER ----------------
+
+
+# ---------------- PROFITABILITY ANALYSIS ----------------
 
 st.divider()
+st.subheader("💰 Day vs Night Profitability")
+
+# Official contribution analysis results
+profitability = pd.DataFrame({
+    "Period": ["Day", "Night"],
+    "Delivered Orders": [144383, 29343],
+    "Net Revenue": [20067264.76, 3336581.57],
+    "Rider Cost": [5026270.00, 1701894.00],
+    "Packaging Cost": [1010681.00, 205401.00],
+    "Store Cost": [0.00, 2097600.00],
+    "Total Contribution": [14030313.76, -668313.43],
+    "Contribution per Order": [97.17, -22.78]
+})
+
+p1, p2 = st.columns(2)
+
+with p1:
+    st.metric(
+        "Day Contribution / Order",
+        "₹97.17"
+    )
+
+with p2:
+    st.metric(
+        "Night Contribution / Order",
+        "-₹22.78",
+        delta="-₹119.95 vs Day",
+        delta_color="inverse"
+    )
+
+fig_profit = px.bar(
+    profitability,
+    x="Period",
+    y="Total Contribution",
+    color="Period",
+    title="Total Contribution: Day vs Night",
+    template="plotly_dark"
+)
+
+st.plotly_chart(fig_profit, width="stretch")
+
+st.dataframe(
+    profitability,
+    width="stretch",
+    hide_index=True
+)
 
 st.caption(
     "Zippto Night Owl | Data Analytics Portfolio Project | "
