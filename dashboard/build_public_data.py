@@ -27,6 +27,10 @@ def main():
 
     # ---------------- ORDER AGGREGATION ----------------
 
+    orders["order_date_ist"] = pd.to_datetime(
+    orders["order_date_ist"], errors="coerce"
+).dt.strftime("%Y-%m-%d")
+
     orders["order_hour_ist"] = pd.to_numeric(
         orders["order_hour_ist"], errors="coerce"
     )
@@ -70,10 +74,27 @@ def main():
     orders["late_delay_sum"] = orders[
         "delay_minutes"
     ].where(orders["late"], 0)
+    # ---------------- EXPERIMENT GROUP MERGE ----------------
+
+    orders_for_agg = orders.merge(
+        assignment[["customer_id", "experiment_group"]],
+        on="customer_id",
+        how="left"
+    )
+
+    orders_for_agg["experiment_group"] = (
+        orders_for_agg["experiment_group"].fillna("Unassigned")
+    )
 
     orders_agg = (
-        orders.groupby(
-            ["city", "order_hour_ist", "status"],
+        orders_for_agg.groupby(
+    [
+        "city",
+        "order_date_ist",
+        "order_hour_ist",
+        "status",
+        "experiment_group"
+    ],
             dropna=False
         )
         .agg(
@@ -94,8 +115,30 @@ def main():
             "Night" if pd.notna(hour) and 0 <= hour <= 3 else "Day"
         )
     )
+    # ---------------- WEEK CALCULATION ----------------
+
+    orders_agg["order_date_ist"] = pd.to_datetime(
+        orders_agg["order_date_ist"],
+        errors="coerce"
+    )
+
+    launch_date = pd.Timestamp("2026-09-28")
+
+    days_since_launch = (
+        orders_agg["order_date_ist"] - launch_date
+    ).dt.days
+
+    orders_agg["week_number"] = days_since_launch.apply(
+        lambda days: (
+            "Pre-launch"
+            if pd.isna(days) or days < 0
+            else f"Week {int(days // 7) + 1}"
+        )
+    )
 
     # ---------------- A/B TEST AGGREGATION ----------------
+
+
 
     orders["created_at_utc"] = pd.to_datetime(
         orders["created_at_utc"], utc=True, errors="coerce"

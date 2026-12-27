@@ -79,6 +79,32 @@ selected_period = st.sidebar.selectbox(
     ["All", "Day", "Night"]
 )
 
+selected_hour = st.sidebar.selectbox(
+    "Select Hour (IST)",
+    ["All"] + list(range(24))
+)
+
+weeks = ["All"] + sorted(
+    orders["week_number"].dropna().unique().tolist(),
+    key=lambda x: (
+        0 if x == "Pre-launch" else int(x.split()[1])
+    )
+)
+
+selected_week = st.sidebar.selectbox(
+    "Select Week",
+    weeks
+)
+
+experiment_groups = ["All"] + sorted(
+    orders["experiment_group"].dropna().unique().tolist()
+)
+
+selected_experiment_group = st.sidebar.selectbox(
+    "Select Experiment Group",
+    experiment_groups
+)
+
 filtered = orders.copy()
 
 if selected_city != "All":
@@ -89,6 +115,21 @@ if selected_city != "All":
 if selected_period != "All":
     filtered = filtered[
         filtered["period"] == selected_period
+    ]
+
+if selected_hour != "All":
+    filtered = filtered[
+        filtered["order_hour_ist"] == selected_hour
+    ]
+
+if selected_week != "All":
+    filtered = filtered[
+        filtered["week_number"] == selected_week
+    ]
+
+if selected_experiment_group != "All":
+    filtered = filtered[
+        filtered["experiment_group"] == selected_experiment_group
     ]
 
 
@@ -172,7 +213,52 @@ st.dataframe(
 )
 
 st.divider()
+# ---------------- FILTERED DATA DRILL-DOWN ----------------
 
+st.header("3. Filtered Data Drill-Down")
+
+st.caption(
+    "Aggregated breakdown of orders based on the selected dashboard filters."
+)
+
+drilldown = (
+    filtered.groupby(
+        [
+            "city",
+            "order_date_ist",
+            "order_hour_ist",
+            "status",
+            "experiment_group"
+        ],
+        dropna=False,
+        as_index=False
+    )
+    .agg(
+        total_orders=("total_orders", "sum"),
+        delivered_orders=("delivered_orders", "sum"),
+        delivered_gmv=("delivered_gmv", "sum"),
+        on_time_orders=("on_time_orders", "sum"),
+        late_orders=("late_orders", "sum")
+    )
+    .sort_values(
+        ["order_date_ist", "city", "order_hour_ist"]
+    )
+)
+
+st.dataframe(
+    drilldown,
+    use_container_width=True,
+    hide_index=True
+)
+
+st.download_button(
+    label="Download Filtered Details CSV",
+    data=drilldown.to_csv(index=False).encode("utf-8"),
+    file_name="zippto_filtered_details.csv",
+    mime="text/csv"
+)
+
+st.divider()
 
 # ---------------- HOURLY TRENDS ----------------
 

@@ -4,11 +4,11 @@
 
 
 
-\*\*To:\*\* Chief Financial Officer  
+\*\*To:\*\* Chief Financial Officer
 
-\*\*Subject:\*\* Financial viability of Midnight–4 AM delivery  
+\*\*Subject:\*\* Financial viability of Midnight–4 AM delivery
 
-\*\*Analysis period:\*\* 28 September 2026 – 23 November 2026  
+\*\*Analysis period:\*\* 28 September 2026 – 23 November 2026
 
 \*\*Decision:\*\* Optimize Night operations; do not roll out universal free delivery.
 
@@ -44,9 +44,9 @@ Night delivery demonstrates customer demand, but current unit economics are nega
 
 | Delivered orders | 144,383 | 29,343 |
 
-| Contribution/order | +₹97.17 | -₹22.78 |
+| Contribution/order | +₹94.88 | -₹25.62 |
 
-| Total contribution | +₹1.40 Cr | -₹6.68 Lakh |
+| Total contribution | +₹1.37 Cr | -₹7.52 Lakh |
 
 
 
@@ -102,7 +102,7 @@ The order-frequency improvement was statistically significant (95% CI for the di
 
 2\. Night refund rate is 2.72%, compared with 1.81% during Day.
 
-3\. Hyderabad (-₹53.96/order) and Gurugram (-₹52.41/order) have the weakest Night contribution per order.
+3\. Hyderabad (-₹56.49/order) and Gurugram (-₹55.24/order) have the weakest Night contribution per order.
 
 4\. Universal free delivery may increase volume without generating sustainable profit.
 
@@ -152,7 +152,6 @@ The business objective should be profitable Night demand, not simply more Night 
 
 
 
-\*\*Project:\*\* Zippto Night Owl  
+\*\*Project:\*\* Zippto Night Owl
 
 \*\*
-

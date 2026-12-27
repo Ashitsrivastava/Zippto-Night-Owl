@@ -4,17 +4,17 @@
 
 
 
-\*\*Project:\*\* Zippto Night Owl  
+\*\*Project:\*\* Zippto Night Owl
 
-\*\*Analysis period:\*\* 3 August 2026 – 23 November 2026  
+\*\*Analysis period:\*\* 3 August 2026 – 23 November 2026
 
-\*\*Night delivery launch:\*\* 28 September 2026  
+\*\*Night delivery launch:\*\* 28 September 2026
 
-\*\*Database:\*\* SQLite  
+\*\*Database:\*\* SQLite
 
-\*\*Analysis tools:\*\* Python, Pandas, NumPy, SciPy, SQL, Streamlit  
+\*\*Analysis tools:\*\* Python, Pandas, NumPy, SciPy, SQL, Streamlit
 
-\*\*Repository:\*\* https://github.com/Ashitsrivastava/Zippto-Night-Owl  
+\*\*Repository:\*\* https://github.com/Ashitsrivastava/Zippto-Night-Owl
 
 \*\*Live dashboard:\*\* https://zippto-night-owl-6ujkt8vjcfyxhozvwpslzo.streamlit.app/
 
@@ -48,9 +48,9 @@ Key findings:
 
 \- Night orders represented 16.89% of delivered orders since launch.
 
-\- Night contribution was -₹22.78 per delivered order.
+\- Night contribution was -₹25.62 per delivered order.
 
-\- Day contribution was +₹97.17 per delivered order.
+\- Day contribution was +₹94.88 per delivered order.
 
 \- Night repeat customer rate was 85.72%.
 
@@ -414,9 +414,9 @@ Fixed Night store costs include all night-enabled store-nights, even when a stor
 
 | Night store cost | ₹0 | ₹2,097,600.00 |
 
-| Total contribution | ₹14,030,313.76 | -₹668,313.43 |
+| Total contribution | ₹13,699,481.55 | -₹751,693.05 |
 
-| Contribution per order | +₹97.17 | -₹22.78 |
+| Contribution per order | +₹94.88 | -₹25.62 |
 
 
 
@@ -432,17 +432,17 @@ Fixed Night store costs include all night-enabled store-nights, even when a stor
 
 |---|---:|---:|---:|
 
-| Hyderabad | 5,061 | -₹273,096.17 | -₹53.96 |
+| Hyderabad | 5,061 | -₹285,900.42 | -₹56.49 |
 
-| Gurugram | 5,239 | -₹274,579.95 | -₹52.41 |
+| Gurugram | 5,239 | -₹285,900.42 | -₹55.24 |
 
-| Mumbai | 8,973 | -₹93,621.58 | -₹10.43 |
+| Mumbai | 8,973 | -₹119,917.87 | -₹13.36 |
 
-| Bengaluru | 10,070 | -₹27,015.72 | -₹2.68 |
+| Bengaluru | 10,070 | -₹56,452.86 | -₹5.61 |
 
 
 
-\*\*Hyderabad has the most negative contribution per Night order at -₹53.96.\*\*
+\*\*Hyderabad has the most negative contribution per Night order at -₹56.49\*\*
 
 
 
@@ -554,11 +554,11 @@ The profitability analysis shows that order volume alone is not a reliable measu
 
 
 
-Day delivery generates positive contribution of ₹97.17 per order.
+Day delivery generates positive contribution of ₹94.88 per order.
 
 
 
-Night delivery generates negative contribution of ₹22.78 per order after including fixed store costs.
+Night delivery generates negative contribution of ₹25.62 per order after including fixed store costs.
 
 
 
@@ -758,7 +758,28 @@ More orders do not automatically mean more profit.
 
 \- The experiment began at 05:30 IST on launch day. Night orders before assignment on that date must not be included in post-assignment experiment outcomes.
 
-\- Weekly treatment effects and novelty decay have not yet been separately quantified. A weekly cohort analysis is required before claiming that the effect persists over time.
+\- ### Weekly Treatment Effect and Novelty Decay Analysis
+
+The Night-order frequency impact of Free Delivery was analysed across eight consecutive seven-day periods. All 42,000 assigned customers were retained in the analysis, including customers with zero Night orders.
+
+| Week | Control orders/user | Free Delivery orders/user | Frequency lift |
+|---|---:|---:|---:|
+| 1 | 0.0667 | 0.0934 | +40.08% |
+| 2 | 0.0789 | 0.1003 | +27.19% |
+| 3 | 0.0851 | 0.0954 | +12.05% |
+| 4 | 0.0790 | 0.0904 | +14.42% |
+| 5 | 0.0801 | 0.0883 | +10.19% |
+| 6 | 0.0815 | 0.0917 | +12.51% |
+| 7 | 0.0819 | 0.0880 | +7.47% |
+| 8 | 0.0843 | 0.0842 | -0.03% |
+
+**Statistical validation:** Weekly Welch's t-tests were performed on customer-level Night orders per assigned user, including zero-order customers. Eight weekly comparisons were made, so the Bonferroni-adjusted significance threshold was 0.00625.
+
+Weeks 1, 2, 3, 4 and 6 remained statistically significant after this correction. Week 5 was not significant after correction; Weeks 7 and 8 were also not statistically significant.
+
+Week 1 showed the strongest observed lift (+40.08%). The lift declined over subsequent weeks and was effectively zero by Week 8 (-0.03%). This pattern is consistent with a decaying treatment effect, but it does not establish that customer novelty was the cause.
+
+**Business interpretation:** Free Delivery appears to have generated a strong initial increase in Night-order frequency, but the observed effect weakened over time. The business should not assume that the initial uplift will persist. Longer-duration testing and contribution-margin monitoring are recommended before scaling the offer.
 
 \- Contribution comparisons should be interpreted alongside the fixed-cost allocation methodology.
 
@@ -772,13 +793,13 @@ The project includes a deployed Streamlit dashboard.
 
 
 
-\*\*Public dashboard:\*\*  
+\*\*Public dashboard:\*\*
 
 https://zippto-night-owl-6ujkt8vjcfyxhozvwpslzo.streamlit.app/
 
 
 
-\*\*Source repository:\*\*  
+\*\*Source repository:\*\*
 
 https://github.com/Ashitsrivastava/Zippto-Night-Owl
 
@@ -906,7 +927,7 @@ The calculation was corrected to:
 
 
 
-The corrected result showed negative Night contribution of ₹22.78 per order.
+The corrected result showed negative Night contribution of ₹25.62 per order.
 
 
 
@@ -1004,7 +1025,7 @@ The current analysis has several limitations:
 
 
 
-1\. Weekly novelty decay has not yet been quantified.
+1\.Weekly treatment-effect analysis is complete. The observed Night-order frequency lift declined from +40.08% in Week 1 to -0.03% in Week 8. This suggests that the initial uplift weakened over time, although the analysis does not establish novelty as the cause.
 
 2\. Fixed Night store costs are allocated using the stated store-night cost methodology; store-level order-density analysis can improve cost attribution.
 
@@ -1040,9 +1061,8 @@ The appropriate business decision is not to maximize Night orders at any cost. I
 
 
 
-\*\*Project:\*\* Zippto Night Owl  
+\*\*Project:\*\* Zippto Night Owl
 
-\*\*Deliverable:\*\* Data Quality, Business KPI, Unit Economics, Experiment Analysis and Dashboard  
+\*\*Deliverable:\*\* Data Quality, Business KPI, Unit Economics, Experiment Analysis and Dashboard
 
 \*\*Repository:\*\* https://github.com/Ashitsrivastava/Zippto-Night-Owl/
-

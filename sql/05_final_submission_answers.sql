@@ -103,6 +103,7 @@ ORDER BY hour_band;
 -- including nights with zero delivered orders.
 -- =====================================================
 
+
 WITH RECURSIVE calendar(night_date) AS (
     SELECT date('2026-09-28')
     UNION ALL
@@ -126,14 +127,20 @@ order_costs AS (
     SELECT
         o.order_id,
         CASE
-            WHEN o.order_hour_ist BETWEEN 0 AND 3 THEN 'Night'
+            WHEN o.order_hour_ist BETWEEN 0 AND 3
+                THEN 'Night'
             ELSE 'Day'
         END AS hour_band,
         0.22 * (o.gmv - o.discount) + o.delivery_fee
             AS net_revenue,
+        0.22 * COALESCE(r.gmv, 0)
+            AS refund_impact,
         c.rider_cost_per_order AS rider_cost,
         7.0 AS packaging_cost
     FROM orders o
+    LEFT JOIN orders r
+        ON r.order_id = o.order_id || '-R'
+       AND r.status = 'REFUNDED'
     JOIN cost_rider_by_hour c
         ON c.hour = o.order_hour_ist
     WHERE o.status = 'DELIVERED'
@@ -144,6 +151,7 @@ band_totals AS (
         hour_band,
         COUNT(*) AS delivered_orders,
         SUM(net_revenue) AS net_revenue,
+        SUM(refund_impact) AS refund_impact,
         SUM(rider_cost) AS rider_cost,
         SUM(packaging_cost) AS packaging_cost
     FROM order_costs
@@ -153,36 +161,32 @@ SELECT
     b.hour_band,
     b.delivered_orders,
     ROUND(b.net_revenue, 2) AS net_revenue,
+    ROUND(b.refund_impact, 2) AS refund_impact,
     ROUND(b.rider_cost, 2) AS rider_cost,
     ROUND(b.packaging_cost, 2) AS packaging_cost,
     ROUND(
         CASE WHEN b.hour_band = 'Night'
             THEN f.total_night_store_cost
             ELSE 0
-        END,
-        2
+        END, 2
     ) AS allocated_store_cost,
     ROUND(
-        b.net_revenue
-        - b.rider_cost
-        - b.packaging_cost
+        b.net_revenue + b.refund_impact
+        - b.rider_cost - b.packaging_cost
         - CASE WHEN b.hour_band = 'Night'
             THEN f.total_night_store_cost
             ELSE 0
-          END,
-        2
+          END, 2
     ) AS total_contribution,
     ROUND(
         (
-            b.net_revenue
-            - b.rider_cost
-            - b.packaging_cost
+            b.net_revenue + b.refund_impact
+            - b.rider_cost - b.packaging_cost
             - CASE WHEN b.hour_band = 'Night'
                 THEN f.total_night_store_cost
                 ELSE 0
               END
-        ) / b.delivered_orders,
-        2
+        ) / b.delivered_orders, 2
     ) AS contribution_per_order
 FROM band_totals b
 CROSS JOIN fixed_cost f
@@ -193,6 +197,7 @@ ORDER BY b.hour_band;
 -- Q7. City with the most negative Night contribution
 -- Fixed cost includes every night-enabled store-night.
 -- =====================================================
+
 
 WITH RECURSIVE calendar(night_date) AS (
     SELECT date('2026-09-28')
@@ -218,36 +223,50 @@ night_city AS (
     SELECT
         o.city,
         COUNT(*) AS night_orders,
+
         SUM(
             0.22 * (o.gmv - o.discount)
             + o.delivery_fee
+            + 0.22 * COALESCE(r.gmv, 0)
             - c.rider_cost_per_order
             - 7.0
         ) AS contribution_before_store_cost
+
     FROM orders o
+
+    LEFT JOIN orders r
+        ON r.order_id = o.order_id || '-R'
+       AND r.status = 'REFUNDED'
+
     JOIN cost_rider_by_hour c
         ON c.hour = o.order_hour_ist
+
     WHERE o.status = 'DELIVERED'
       AND o.order_date_ist >= '2026-09-28'
       AND o.order_hour_ist BETWEEN 0 AND 3
+
     GROUP BY o.city
 )
 SELECT
     n.city,
     n.night_orders,
     ROUND(f.fixed_store_cost, 2) AS fixed_store_cost,
+
     ROUND(
         n.contribution_before_store_cost - f.fixed_store_cost,
         2
     ) AS total_night_contribution,
+
     ROUND(
         (n.contribution_before_store_cost - f.fixed_store_cost)
         / n.night_orders,
         2
     ) AS contribution_per_night_order
+
 FROM night_city n
 JOIN city_fixed_cost f
     ON f.city = n.city
+
 ORDER BY contribution_per_night_order ASC;
 
 
